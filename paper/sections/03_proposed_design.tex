@@ -13,7 +13,7 @@ As illustrated in Fig.~\ref{fig:arch}, the paradigm shift centers on closing the
     \item \textbf{E1 — KG-Agentic RAG Module (T1)}: Constructs a heterogeneous graph $\mathcal{G}=(\mathcal{V},\mathcal{E})$ linking MITRE ATT\&CK tactics/techniques, NIST playbooks, and incident entities (hosts, accounts, processes). Multi-hop traversal surfaces plausible next-stage TTPs and missing-telemetry hypotheses.
     \item \textbf{E2 — Analytics \& Conformal Calibration Engine (T2)}: Pairs LightGBM posteriors $p(y\mid x)$ and SHAP attributions $\phi$ with step-wise LLM trajectory uncertainty $U_{\text{traj}}$ to construct a distribution-free prediction set $C_\alpha(x)\subseteq\{\text{TP},\text{BP},\text{FP}\}$.
     \item \textbf{E3 — VOI Active Information Acquisition Planner (T3)}: Evaluates candidate SQL/DuckDB queries $a\in\mathcal{A}$ by expected uncertainty reduction before execution, halting when $C_\alpha(x)$ collapses to a safe singleton or budget $B$ is reached.
-    \item \textbf{E4 — Safety Escalation & Audit Interface}: Enforces deterministic rules (R1--R5) and escalates any ambiguous set ($|C_\alpha(x)|>1$ or $\text{TP}\in C_\alpha(x)$ with high risk) to \texttt{NEEDS\_HUMAN\_REVIEW} with full provenance.
+    \item \textbf{E4 — Safety Escalation \& Audit Interface}: Enforces deterministic rules (R1--R5) and escalates any ambiguous set ($|C_\alpha(x)|>1$ or $\text{TP}\in C_\alpha(x)$ with high risk) to \texttt{NEEDS\_HUMAN\_REVIEW} with full provenance.
 \end{itemize}
 
 %% A2Z PF & PG: Foundation & Graph (TikZ Architecture Diagram)
@@ -74,7 +74,9 @@ Algorithm~\ref{alg:triage2} details the closed-loop interaction among T1, T2, an
     \STATE $p_t \leftarrow M.\text{PredictProba}(E_t)$; $\mathcal{K}_t \leftarrow \text{KG\_Subgraph}(\mathcal{G}, E_t)$
     \STATE $(q_t, u_t) \leftarrow \text{LLM.ReasonWithEntropy}(E_t, p_t, \mathcal{K}_t)$
     \STATE $U_{\text{traj}} \leftarrow \text{SAUP\_Update}(U_{\text{traj}}, u_t)$; $C_\alpha \leftarrow \text{ConformalSet}(p_t, q_t, U_{\text{traj}}, \hat{q}_\alpha)$
-    \IF{$|C_\alpha| = 1$ \AND $\text{NoMissingTelemetry}(E_t)$} \textbf{break} \ENDIF
+    \IF{$|C_\alpha| = 1$ \AND $\text{NoMissingTelemetry}(E_t)$}
+        \STATE \textbf{break}
+    \ENDIF
     \STATE $a^* \leftarrow \arg\max_{a \in \mathcal{A}(\mathcal{K}_t)} \text{VOI}(a \mid E_t, C_\alpha)$
     \STATE $E_{t+1} \leftarrow E_t \cup \text{ExecuteQuery}(a^*)$; $t \leftarrow t + 1$
 \ENDWHILE
