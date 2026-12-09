@@ -4,15 +4,18 @@
 <meta charset="UTF-8">
 <title>DIC5 Infographic - AI SOC Analyst Agent 2.0</title>
 <style>
-  @page { size: A4 landscape; margin: 10mm; }
+  @page { size: A4 landscape; margin: 8mm; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: "Segoe UI", "Microsoft JhengHei", sans-serif;
     background: #f8fafc;
     color: #0f172a;
-    width: 277mm;
-    height: 190mm;
-    padding: 6mm;
+    width: 281mm;
+    height: 194mm;
+    padding: 5mm;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
   }
   .header {
     display: flex;
@@ -22,24 +25,25 @@
     color: #ffffff;
     padding: 10px 16px;
     border-radius: 8px;
-    margin-bottom: 10px;
+    flex-shrink: 0;
   }
-  .header h1 { font-size: 16px; font-weight: 700; letter-spacing: 0.3px; }
-  .header .sub { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
+  .header h1 { font-size: 16px; font-weight: 700; letter-spacing: 0.2px; }
+  .header .sub { font-size: 10.5px; color: #cbd5e1; margin-top: 2px; }
   .badge {
     background: #0d9488;
     color: #fff;
-    font-size: 10px;
+    font-size: 10.5px;
     font-weight: 700;
-    padding: 4px 10px;
+    padding: 5px 12px;
     border-radius: 999px;
     white-space: nowrap;
   }
   .grid {
     display: grid;
-    grid-template-columns: 1.05fr 1.35fr 1fr;
+    grid-template-columns: 1.02fr 1.38fr 1fr;
     gap: 10px;
-    height: calc(100% - 62px);
+    flex: 1;
+    min-height: 0;
   }
   .card {
     background: #ffffff;
@@ -48,25 +52,32 @@
     padding: 10px 12px;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: flex-start;
+    gap: 8px;
   }
   .card-title {
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 700;
     color: #0f766e;
     border-bottom: 2px solid #ccfbf1;
     padding-bottom: 4px;
-    margin-bottom: 8px;
     text-transform: uppercase;
+    flex-shrink: 0;
   }
-  /* Timeline (Screenshot 13 style) */
-  .timeline { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  /* Column 1: Timeline */
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    flex: 1;
+  }
   .tl-box {
     width: 100%;
     background: #f1f5f9;
     border: 1px solid #cbd5e1;
     border-radius: 6px;
-    padding: 5px 8px;
+    padding: 7px 9px;
     text-align: center;
   }
   .tl-box.highlight {
@@ -75,17 +86,43 @@
     color: #ffffff;
   }
   .tl-year { font-size: 9px; font-weight: 700; opacity: 0.85; }
-  .tl-name { font-size: 11px; font-weight: 700; }
-  .tl-desc { font-size: 9px; opacity: 0.9; }
-  .arrow { font-size: 11px; color: #64748b; line-height: 1; }
+  .tl-name { font-size: 11px; font-weight: 700; margin: 1px 0; }
+  .tl-desc { font-size: 9px; opacity: 0.92; line-height: 1.25; }
+  .arrow { font-size: 11px; color: #64748b; line-height: 1; font-weight: 700; }
 
-  /* Architecture (Center) */
-  .arch-flow { display: flex; flex-direction: column; gap: 7px; }
-  .arch-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  /* Column 2: Architecture with explicit arrows */
+  .arch-wrap {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    flex: 1;
+    gap: 6px;
+  }
+  .arch-row {
+    display: grid;
+    grid-template-columns: 1fr 18px 1fr;
+    align-items: center;
+    gap: 2px;
+  }
+  .h-arrow {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: #0f766e;
+  }
+  .v-arrows {
+    display: grid;
+    grid-template-columns: 1fr 18px 1fr;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #0f766e;
+    line-height: 1;
+  }
   .mod {
     border: 1px solid #94a3b8;
     border-radius: 6px;
-    padding: 6px 8px;
+    padding: 8px 9px;
     background: #f8fafc;
   }
   .mod.core {
@@ -96,51 +133,69 @@
     display: inline-block;
     font-size: 8.5px;
     font-weight: 700;
-    padding: 1px 5px;
+    padding: 1px 6px;
     border-radius: 4px;
     background: #e2e8f0;
     color: #334155;
-    margin-bottom: 2px;
+    margin-bottom: 3px;
   }
   .mod.core .mod-tag { background: #0f766e; color: #ffffff; }
-  .mod h3 { font-size: 10.5px; font-weight: 700; color: #0f172a; }
-  .mod p { font-size: 9px; color: #334155; line-height: 1.3; margin-top: 2px; }
+  .mod h3 { font-size: 11px; font-weight: 700; color: #0f172a; }
+  .mod p { font-size: 9.2px; color: #334155; line-height: 1.32; margin-top: 2px; }
+  .loop-bar {
+    background: #ecfeff;
+    border: 1px dashed #0891b2;
+    color: #155e75;
+    border-radius: 5px;
+    padding: 4px 8px;
+    font-size: 9px;
+    font-weight: 600;
+    text-align: center;
+  }
   .formula-box {
     background: #0f172a;
     color: #f8fafc;
     border-radius: 6px;
-    padding: 6px 8px;
-    font-size: 9px;
-    line-height: 1.35;
+    padding: 8px 10px;
+    font-size: 9.2px;
+    line-height: 1.45;
   }
   .formula-box strong { color: #5eead4; }
 
-  /* Right column: Positioning + Paradigm Shift + 4x5 Highlights */
+  /* Column 3: Research Positioning & Impact */
+  .col3-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    flex: 1;
+    gap: 7px;
+  }
   .pos-box {
     background: #fffbeb;
     border: 1px solid #fcd34d;
     border-radius: 6px;
-    padding: 6px 8px;
-    margin-bottom: 6px;
+    padding: 8px 10px;
   }
-  .pos-box h4 { font-size: 10px; font-weight: 700; color: #92400e; }
-  .pos-box p { font-size: 9px; color: #78350f; line-height: 1.3; margin-top: 2px; }
-  .kpi-list { display: flex; flex-direction: column; gap: 5px; }
+  .pos-box h4 { font-size: 10.5px; font-weight: 700; color: #92400e; margin-bottom: 3px; }
+  .pos-box p { font-size: 9.2px; color: #78350f; line-height: 1.35; }
   .kpi {
-    border-left: 3px solid #0f766e;
+    border-left: 3.5px solid #0f766e;
     background: #f8fafc;
-    padding: 4px 7px;
-    border-radius: 0 4px 4px 0;
+    border-top: 1px solid #e2e8f0;
+    border-right: 1px solid #e2e8f0;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 7px 9px;
+    border-radius: 0 6px 6px 0;
   }
-  .kpi strong { font-size: 10px; color: #0f172a; display: block; }
-  .kpi span { font-size: 8.8px; color: #475569; }
+  .kpi strong { font-size: 10.2px; color: #0f172a; display: block; margin-bottom: 2px; }
+  .kpi span { font-size: 9px; color: #475569; line-height: 1.32; display: block; }
   .shift {
     background: #134e4a;
     color: #ffffff;
     border-radius: 6px;
-    padding: 7px 8px;
-    font-size: 9.2px;
-    line-height: 1.35;
+    padding: 9px 10px;
+    font-size: 9.5px;
+    line-height: 1.4;
   }
   .shift strong { color: #99f6e4; }
 </style>
@@ -155,7 +210,7 @@
   </div>
 
   <div class="grid">
-    <!-- Left: Evolution Timeline (Screenshot 13 style) -->
+    <!-- Column 1: Evolution Timeline -->
     <div class="card">
       <div class="card-title">1. Success Path Evolution (P6 / P7 / P8)</div>
       <div class="timeline">
@@ -174,7 +229,7 @@
         <div class="tl-box">
           <div class="tl-year">2024 | DIC4 Baseline</div>
           <div class="tl-name">Hybrid GBDT + LLM + Rules R1–R5</div>
-          <div class="tl-desc">Heuristic Weights (w_ml, w_llm) &amp; Discrete Confidence</div>
+          <div class="tl-desc">Heuristic Weights (<em>w</em><sub>ml</sub>, <em>w</em><sub>llm</sub>) &amp; Discrete Confidence</div>
         </div>
         <div class="arrow">▼</div>
         <div class="tl-box highlight">
@@ -186,7 +241,7 @@
         <div class="tl-box highlight">
           <div class="tl-year">2025–2027 | T2 (Path P7)</div>
           <div class="tl-name">Conformal UQ + SAUP Propagation</div>
-          <div class="tl-desc">Distribution-Free Set C_α(x) Bounding TP Miss Risk</div>
+          <div class="tl-desc">Distribution-Free Set <em>C</em><sub>α</sub>(<em>x</em>) Bounding TP Miss Risk</div>
         </div>
         <div class="arrow">▼</div>
         <div class="tl-box highlight">
@@ -197,73 +252,90 @@
       </div>
     </div>
 
-    <!-- Center: T1-T3 Closed-Loop Architecture (PG) -->
+    <!-- Column 2: Closed-Loop Architecture -->
     <div class="card">
       <div class="card-title">2. Closed-Loop System Architecture (PG)</div>
-      <div class="arch-flow">
+      <div class="arch-wrap">
         <div class="arch-row">
           <div class="mod">
             <span class="mod-tag">Input &amp; Baseline</span>
             <h3>1. Incident + LightGBM + SHAP</h3>
             <p>Ingests alert batch, computes calibrated ML posterior <em>p</em> and SHAP attributions <em>φ</em>.</p>
           </div>
+          <div class="h-arrow">→</div>
           <div class="mod core">
-            <span class="mod-tag">T1 • P6 + P8</span>
+            <span class="mod-tag">T1 • Paths P6 + P8</span>
             <h3>2. KG-Agentic ATT&amp;CK RAG</h3>
             <p>Traverses STIX 2.1 + Entity Graph 𝒢 to surface multi-hop kill-chain TTPs &amp; missing telemetry.</p>
           </div>
         </div>
+
+        <div class="v-arrows">
+          <div>↓</div><div></div><div>↓</div>
+        </div>
+
         <div class="arch-row">
           <div class="mod core">
-            <span class="mod-tag">T2 • P7</span>
+            <span class="mod-tag">T2 • Path P7</span>
             <h3>3. Conformal UQ + SAUP Engine</h3>
-            <p>Fuses <em>p</em>, LLM semantic entropy <em>H_sem</em>, and step-wise uncertainty <em>U_traj</em> into prediction set <em>C_α(x)</em>.</p>
+            <p>Fuses <em>p</em>, LLM semantic entropy <em>H</em><sub>sem</sub>, and trajectory uncertainty <em>U</em><sub>traj</sub> into set <em>C</em><sub>α</sub>(<em>x</em>).</p>
           </div>
+          <div class="h-arrow">⇄</div>
           <div class="mod core">
-            <span class="mod-tag">T3 • P6 + P9</span>
+            <span class="mod-tag">T3 • Paths P6 + P9</span>
             <h3>4. VOI-AIA Query Planner</h3>
-            <p>If |<em>C_α</em>| &gt; 1, picks SQL query <em>a*</em> maximizing expected set shrinkage − <em>β c(a)</em> within budget <em>B</em>.</p>
+            <p>If |<em>C</em><sub>α</sub>| &gt; 1, picks SQL query <em>a</em>* maximizing expected set shrinkage − <em>β c</em>(<em>a</em>) within budget <em>B</em>.</p>
           </div>
         </div>
+
+        <div class="loop-bar">
+          ↺ Closed-Loop Feedback: New SQL Evidence <em>E</em><sub><em>t</em>+1</sub> updates <em>p</em><sub><em>t</em></sub>, 𝒦<sub><em>t</em></sub> &amp; shrinks <em>C</em><sub>α</sub>(<em>x</em>) until |<em>C</em><sub>α</sub>| = 1 or Budget <em>B</em> reached
+        </div>
+
         <div class="mod">
           <span class="mod-tag">Assume Breach • M1–M5</span>
           <h3>5. Deterministic Safety Gate (R1–R5) &amp; Human Escalation</h3>
-          <p><strong>AUTO_TRIAGED</strong> only if |<em>C_α</em>| = 1, no high-risk rule triggers, and no missing telemetry; otherwise <strong>NEEDS_HUMAN_REVIEW</strong> with full evidence provenance.</p>
+          <p><strong>AUTO_TRIAGED</strong> only if |<em>C</em><sub>α</sub>| = 1, no high-risk rule triggers, and no missing telemetry; otherwise <strong>NEEDS_HUMAN_REVIEW</strong> with full evidence provenance.</p>
         </div>
+
         <div class="formula-box">
-          <strong>Core Guarantees (PM):</strong><br/>
-          • Asymmetric Nonconformity: <em>r(x,y) = γ_y(1 − ŝ(y|x)) + λ U_traj(x)</em>, where <em>γ_TP &gt; γ_BP ≥ γ_FP</em><br/>
-          • Finite-Sample Coverage: <em>P(Y_new ∈ C_α(X_new)) ≥ 1 − α</em><br/>
-          • VOI Criterion: <em>VOI(a|E_t) = E[|C_α(E_t)| − |C_α(E_t ∪ {o})|] − β c(a)</em>
+          <strong>Core Mathematical Guarantees (A2Z PM):</strong><br/>
+          • Asymmetric Nonconformity: <em>r</em>(<em>x</em>, <em>y</em>) = γ<sub><em>y</em></sub>(1 − ŝ(<em>y</em> | <em>x</em>)) + λ <em>U</em><sub>traj</sub>(<em>x</em>), &nbsp; γ<sub>TP</sub> &gt; γ<sub>BP</sub> ≥ γ<sub>FP</sub><br/>
+          • Finite-Sample Coverage: ℙ(<em>Y</em><sub>new</sub> ∈ <em>C</em><sub>α</sub>(<em>X</em><sub>new</sub>)) ≥ 1 − α<br/>
+          • VOI Criterion: VOI(<em>a</em> | <em>E</em><sub><em>t</em></sub>) = 𝔼[|<em>C</em><sub>α</sub>(<em>E</em><sub><em>t</em></sub>)| − |<em>C</em><sub>α</sub>(<em>E</em><sub><em>t</em></sub> ∪ {<em>o</em>})|] − β <em>c</em>(<em>a</em>)
         </div>
       </div>
     </div>
 
-    <!-- Right: Research Positioning & Paradigm Shift -->
+    <!-- Column 3: Research Positioning & Impact -->
     <div class="card">
       <div class="card-title">3. Research Positioning &amp; Impact</div>
-      <div class="pos-box">
-        <h4>Whiteboard Positioning (DIC4 → DIC5)</h4>
-        <p><strong>DIC4 Already Incorporates:</strong> LightGBM+SHAP, DuckDB/SQL tools, Chroma ATT&amp;CK RAG, Rules R1–R5.<br/>
-        <strong>DIC5 Breakthrough (2026–2027):</strong> Upgrades flat RAG, heuristic fusion, and greedy ReAct into a formally guaranteed closed loop.</p>
-      </div>
-      <div class="kpi-list">
+      <div class="col3-body">
+        <div class="pos-box">
+          <h4>Whiteboard Positioning (DIC4 → DIC5)</h4>
+          <p><strong>DIC4 Already Incorporates:</strong> LightGBM+SHAP, DuckDB/SQL tools, Chroma ATT&amp;CK RAG, Rules R1–R5.<br/>
+          <strong>DIC5 Breakthrough (2026–2027):</strong> Upgrades flat RAG, heuristic fusion, and greedy ReAct into a formally guaranteed closed loop.</p>
+        </div>
+
         <div class="kpi">
           <strong>T1: Know What Evidence to Link</strong>
-          <span>GraphRAG (Kabra et al., 2026) + CRAKEN (2025): resists IOC rotation &amp; solves +25–30% ATT&amp;CK tasks.</span>
+          <span>GraphRAG (Kabra et al., 2026) + CRAKEN (2025): resists 100% IOC rotation (vs. 29% naive RAG) &amp; solves +25–30% ATT&amp;CK tasks.</span>
         </div>
+
         <div class="kpi">
           <strong>T2: Know What You Don't Know</strong>
-          <span>ConU (EMNLP '24) + SAUP (ACL '25): bounds miss rate &amp; propagates trajectory uncertainty (+20% AUROC).</span>
+          <span>ConU (EMNLP '24) + SAUP (ACL '25): guarantees finite-sample coverage &amp; propagates trajectory uncertainty (+20% AUROC).</span>
         </div>
+
         <div class="kpi">
           <strong>T3: Know What to Query Next</strong>
-          <span>Eliminates ~24k token waste (CORTEX) and ≥40.4% early-closure misses (Tsegai et al., 2026).</span>
+          <span>Eliminates ~24k token waste (CORTEX) and ≥40.4% early-closure misses (Tsegai et al., 2026) via VOI budgeting.</span>
         </div>
-      </div>
-      <div class="shift">
-        <strong>Paradigm Shift:</strong><br/>
-        <em>From</em> static heuristic alert fusion and uncalibrated LLM triage <em>to</em> distribution-free, kill-chain-grounded, active human-in-the-loop SOC investigation.
+
+        <div class="shift">
+          <strong>Paradigm Shift:</strong><br/>
+          <em>From</em> static heuristic alert fusion and uncalibrated LLM triage <em>to</em> distribution-free, kill-chain-grounded, active human-in-the-loop SOC investigation.
+        </div>
       </div>
     </div>
   </div>
