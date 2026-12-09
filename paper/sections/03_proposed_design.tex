@@ -51,6 +51,13 @@ As illustrated in Fig.~\ref{fig:arch}, the paradigm shift centers on closing the
 \label{fig:arch}
 \end{figure}
 
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/2_dic5_infographic.png}
+\caption{Visual infographic summarizing the Deep Learning Success Path evolution (P6/P7/P8), closed-loop system architecture (T1--T3), and paradigm shift from DIC4 to DIC5.}
+\label{fig:infographic}
+\end{figure*}
+
 %% A2Z PH & PI: How to Achieve & Implementation (Algorithms)
 \subsection{Implementation and Algorithmic Interaction (PH--PI)}
 Algorithm~\ref{alg:triage2} details the closed-loop interaction among T1, T2, and T3. Unlike DIC4's greedy ReAct loop, each iteration computes the current conformal prediction set $C_\alpha(E_t)$ (Line 5). If $C_\alpha(E_t)$ is already a confident singleton without high-risk flags, the loop terminates early, saving tokens and SQL calls. Otherwise, T3 selects the query $a^*$ maximizing Value of Information (Line 7), guided by T1's kill-chain graph neighbors.
