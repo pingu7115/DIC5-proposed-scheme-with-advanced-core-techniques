@@ -53,7 +53,7 @@ As illustrated in Fig.~\ref{fig:arch}, the paradigm shift centers on closing the
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/2_dic5_infographic.png}
+\includegraphics[width=0.98\textwidth]{figures/2_dic5_infographic.png}
 \caption{Visual infographic summarizing the Deep Learning Success Path evolution (P6/P7/P8), closed-loop system architecture (T1--T3), and paradigm shift from DIC4 to DIC5.}
 \label{fig:infographic}
 \end{figure*}
@@ -122,6 +122,9 @@ where $H_{\text{sem}}(q_k)$ is the semantic entropy over sampled LLM reasoning p
 
 \textbf{3. Value-of-Information Acquisition Score (T3):} At step $t$, candidate query $a \in \mathcal{A}(\mathcal{K}_t)$ with execution/token cost $c(a)$ is selected by maximizing expected conformal set shrinkage:
 \begin{equation}
-\text{VOI}(a \mid E_t) = \mathbb{E}_{o \sim P(\cdot \mid E_t, a)}\bigl[ |C_\alpha(E_t)| - |C_\alpha(E_t \cup \{o\})| \bigr] - \beta \, c(a),
+\begin{aligned}
+\text{VOI}(a \mid E_t) &= \mathbb{E}_{o \sim P(\cdot \mid E_t, a)}\!\bigl[|C_\alpha(E_t)| \\
+&\quad - |C_\alpha(E_t \cup \{o\})|\bigr] - \beta\,c(a),
+\end{aligned}
 \end{equation}
 where $\beta > 0$ balances diagnostic certainty against operational latency.
