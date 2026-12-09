@@ -1,0 +1,76 @@
+\section{Related Work}
+
+%% A2Z M: Methods (from old to new, simple to complex; 1:1 AI + Domain balance)
+Research on automated Security Operations Center (SOC) triage and trustworthy AI agents spans four evolutionary streams, progressing from simple tabular classifiers to graph-grounded, uncertainty-aware multi-step agents. Consistent with our scope, we review the conceptual foundations and comparative trade-offs here, reserving formal mathematical derivations and algorithmic specifications for Section~III.
+
+\subsection{Statistical ML and Alert Prioritization}
+Early automated triage relied on static SIEM correlation rules, which proved brittle against polymorphic adversary behavior. To scale prioritization, Freitas et al.~\cite{freitas2024,freitas2026} demonstrated that gradient-boosted decision trees (LightGBM) trained on Microsoft GUIDE achieve high-throughput TP/BP/FP classification with calibrated posteriors. While computationally efficient, purely statistical models treat alerts as independent tabular rows, failing to model multi-hop kill-chain causality or verify missing telemetry~\cite{sommer2010}.
+
+\subsection{LLM-Based Autonomous SOC Agents and Knowledge Execution}
+To capture semantic log context, multi-agent LLM frameworks such as CORTEX~\cite{wei2025} and longitudinal deployments~\cite{banstola2026} introduced tool-using ReAct investigation loops. However, Tsegai et al.~\cite{tsegai2026} exposed critical failure modes across five tool-using LLM strategies, including a minimum 40.4\% miss rate and premature benign closure when enterprise logs are absent. Standardized benchmarks—ExCyTIn-Bench~\cite{wu2026} and CyberSOCEval~\cite{deason2025}—further highlight that flat prompt engineering suffers from hallucinated causal links~\cite{habibzadeh2025}. Recent knowledge-guided agents such as CRAKEN~\cite{craken2025} inject contextual decomposition and self-reflected retrieval to solve 25--30\% more MITRE ATT\&CK techniques, yet lack formal uncertainty calibration.
+
+\subsection{Domain Knowledge, Kill-Chain Graphs, and GraphRAG}
+On the cybersecurity domain side, kill-chain graph methods—including Sadlek et al.~\cite{sadlek2025} and ROSCA~\cite{garcia2025}—aggregate alerts along MITRE ATT\&CK tactics~\cite{strom2020}, while TechniqueRAG~\cite{lekssays2025} grounds CTI text annotation via vector retrieval. Most recently, Kabra et al.~\cite{kabra2026graphrag} demonstrated that replacing naive vector-chunk RAG with \emph{GraphRAG} produces TTP-centric detection plans that retain 100\% effectiveness even when all surface IOCs are rotated (versus 29\% for naive RAG). Nevertheless, existing graph frameworks lack distribution-free risk control for high-stakes escalation.
+
+\subsection{Uncertainty Quantification, Active Acquisition, and Human Factors}
+SOC field studies~\cite{alahmadi2022,kersten2025} and vigilance research~\cite{tilbury2025,tilbury2026} warn that uncalibrated automation erodes analyst critical oversight (\emph{automation complacency}), motivating NIST SP 800-61 Rev.~3~\cite{nist2025} escalation workflows. In AI methodology, ConU~\cite{wang2024conu} applies split conformal prediction to black-box LLMs for finite-sample correctness coverage, while SAUP~\cite{zhao2025saup} propagates situational uncertainty across multi-step agent trajectories (achieving up to 20\% AUROC gains). Coupling conformal uncertainty with Value-of-Information (VOI) active acquisition enables agents to query missing logs only when uncertainty reduction justifies cost.
+
+%% A2Z N: New Proposed (2025-2027 Trend & T1-T3 Novelty)
+\subsection{Emerging 2025--2027 Trend and Proposed Novelty}
+As synthesized in the Article Summary Table (Table~\ref{tab:article_summary}), existing literature addresses kill-chain graphs, LLM reasoning, and conformal uncertainty in isolation. Our proposed \textbf{AI SOC Analyst Agent 2.0} unifies these advances via the ternary positioning formula:
+\begin{center}
+\small\textbf{KG-Agentic RAG (T1: Kill-Chain Evidence) + Conformal UQ (T2: Guaranteed Reliability) + VOI-AIA (T3: Budgeted Action)}
+\end{center}
+representing a paradigm shift \emph{from static heuristic alert fusion and uncalibrated LLM triage to distribution-free, kill-chain-grounded, active human-in-the-loop SOC investigation}.
+
+\begin{table*}[t]
+\centering
+\caption{Article Summary Table Balancing AI Core Techniques and Cybersecurity Domain Knowledge}
+\label{tab:article_summary}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+\textbf{Study} & \textbf{Year} & \textbf{Core Technique (Path)} & \textbf{Domain / Dataset} & \textbf{Key Results} & \textbf{Limitation / Gap} & \textbf{Role in Our Scheme} \\
+\midrule
+Freitas et al.~\cite{freitas2024} & 2024 & GBDT / LightGBM (P1/P3) & MS GUIDE (1M incidents) & High-throughput triage & No multi-step log reasoning & Baseline ML posterior $p$ \\
+CORTEX~\cite{wei2025} & 2025 & Multi-agent LLM (P6) & Enterprise SOC & Automates alert triage & $\sim$24k tokens/alert; uncalibrated & Motivates budgeted VOI-AIA \\
+Tsegai et al.~\cite{tsegai2026} & 2026 & Tool-using ReAct LLM (P6) & SOC Triage Benchmark & Exposes failure modes & $\ge$40.4\% miss rate; early closure & Motivates Assume-Breach UQ \\
+ROSCA~\cite{garcia2025} & 2025 & Graph correlation (P8) & MITRE ATT\&CK logs & Scalable alert grouping & No LLM narrative or UQ & Informs kill-chain graph \\
+TechniqueRAG~\cite{lekssays2025} & 2025 & Vector RAG + LLM (P6) & ATT\&CK STIX / CTI & Improved TTP tagging & Flat chunks; no triage loop & Upgraded to KG-Agentic RAG \\
+Kabra et al.~\cite{kabra2026graphrag} & 2026 & GraphRAG (P8 + P6) & CTI / APT28 reports & 100\% TTP retention vs 29\% & No conformal escalation & Basis for T1 (KG-Agentic RAG) \\
+CRAKEN~\cite{craken2025} & 2025 & Knowledge-based Agent (P6) & NYU CTF / ATT\&CK & +25--30\% ATT\&CK solved & No statistical coverage bound & Informs iterative KB hints \\
+ConU~\cite{wang2024conu} & 2024 & Conformal Prediction (P7) & Black-box LLM NLG & Finite-sample coverage & Single-turn; not SOC-aware & Basis for T2 (Conformal sets) \\
+SAUP~\cite{zhao2025saup} & 2025 & Trajectory UQ Prop. (P7) & Multi-step LLM Agents & Up to +20\% AUROC & No active query selection & Basis for T2 step propagation \\
+Tilbury et al.~\cite{tilbury2026} & 2026 & Human-AI Vigilance (Domain) & SOC field study & Identifies complacency & Qualitative framework only & Guides T3 human escalation \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+%% A2Z O: Organize (SWOT + 4x5 Table)
+\subsection{SWOT Analysis and $4\times 5$ Comparative Synthesis}
+Based on our judgement of existing paradigms, Table~\ref{tab:swot_4x5} presents a $4\times 5$ comparative synthesis across four method families and five operational SOC criteria, followed by a concise SWOT summary of our unified 2.0 scheme:
+\begin{itemize}
+    \item \textbf{Strengths}: Formal TP miss-rate bounding via conformal sets; resilient TTP-level graph retrieval; principled token/query budgeting via VOI.
+    \item \textbf{Weaknesses}: Calibration requires a held-out, label-clean calibration split; initial knowledge-graph construction adds preprocessing overhead.
+    \item \textbf{Opportunities}: Seamless integration with NIST SP 800-61 Rev.~3 playbooks and Microsoft GUIDE/ExCyTIn-Bench dual evaluation.
+    \item \textbf{Threats}: Concept drift in zero-day attacker TTPs and telemetry outages (mitigated by adaptive conformal recalibration and Assume-Breach escalation).
+\end{itemize}
+
+\begin{table*}[t]
+\centering
+\caption{A2Z $4\times 5$ Comparative Synthesis Across SOC Triage Paradigms}
+\label{tab:swot_4x5}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llllll@{}}
+\toprule
+\textbf{Method Family} & \textbf{Kill-Chain Context} & \textbf{Uncertainty Guarantee} & \textbf{Missing-Log Safety} & \textbf{Query / Token Efficiency} & \textbf{Human Escalation} \\
+\midrule
+1. Pure GBDT~\cite{freitas2024} & Low (isolated rows) & Calibrated posterior only & Weak (missing=0) & Very High ($<$10 ms) & Static threshold \\
+2. Autonomous LLM~\cite{wei2025,tsegai2026} & Moderate (text window) & Uncalibrated / overconfident & Poor (early closure) & Low ($\sim$24k tokens) & Ad-hoc / none \\
+3. Graph / Vector RAG~\cite{garcia2025,kabra2026graphrag} & High (TTP graph) & None & Moderate & Moderate & Rule-based only \\
+4. \textbf{Ours 2.0 (T1+T2+T3)} & \textbf{High (KG-Agentic)} & \textbf{Distribution-Free ($1-\alpha$)} & \textbf{Assume-Breach Guard} & \textbf{Budgeted (VOI-AIA)} & \textbf{Conformal + High-Risk} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

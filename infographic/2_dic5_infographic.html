@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>DIC5 Infographic - AI SOC Analyst Agent 2.0</title>
+<style>
+  @page { size: A4 landscape; margin: 10mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", "Microsoft JhengHei", sans-serif;
+    background: #f8fafc;
+    color: #0f172a;
+    width: 277mm;
+    height: 190mm;
+    padding: 6mm;
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(135deg, #0f172a 0%, #134e4a 100%);
+    color: #ffffff;
+    padding: 10px 16px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+  }
+  .header h1 { font-size: 16px; font-weight: 700; letter-spacing: 0.3px; }
+  .header .sub { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
+  .badge {
+    background: #0d9488;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1.35fr 1fr;
+    gap: 10px;
+    height: calc(100% - 62px);
+  }
+  .card {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .card-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: #0f766e;
+    border-bottom: 2px solid #ccfbf1;
+    padding-bottom: 4px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+  /* Timeline (Screenshot 13 style) */
+  .timeline { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .tl-box {
+    width: 100%;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 5px 8px;
+    text-align: center;
+  }
+  .tl-box.highlight {
+    background: #0f766e;
+    border-color: #115e59;
+    color: #ffffff;
+  }
+  .tl-year { font-size: 9px; font-weight: 700; opacity: 0.85; }
+  .tl-name { font-size: 11px; font-weight: 700; }
+  .tl-desc { font-size: 9px; opacity: 0.9; }
+  .arrow { font-size: 11px; color: #64748b; line-height: 1; }
+
+  /* Architecture (Center) */
+  .arch-flow { display: flex; flex-direction: column; gap: 7px; }
+  .arch-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .mod {
+    border: 1px solid #94a3b8;
+    border-radius: 6px;
+    padding: 6px 8px;
+    background: #f8fafc;
+  }
+  .mod.core {
+    border: 2px solid #0f766e;
+    background: #f0fdfa;
+  }
+  .mod-tag {
+    display: inline-block;
+    font-size: 8.5px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: #e2e8f0;
+    color: #334155;
+    margin-bottom: 2px;
+  }
+  .mod.core .mod-tag { background: #0f766e; color: #ffffff; }
+  .mod h3 { font-size: 10.5px; font-weight: 700; color: #0f172a; }
+  .mod p { font-size: 9px; color: #334155; line-height: 1.3; margin-top: 2px; }
+  .formula-box {
+    background: #0f172a;
+    color: #f8fafc;
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 9px;
+    line-height: 1.35;
+  }
+  .formula-box strong { color: #5eead4; }
+
+  /* Right column: Positioning + Paradigm Shift + 4x5 Highlights */
+  .pos-box {
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    border-radius: 6px;
+    padding: 6px 8px;
+    margin-bottom: 6px;
+  }
+  .pos-box h4 { font-size: 10px; font-weight: 700; color: #92400e; }
+  .pos-box p { font-size: 9px; color: #78350f; line-height: 1.3; margin-top: 2px; }
+  .kpi-list { display: flex; flex-direction: column; gap: 5px; }
+  .kpi {
+    border-left: 3px solid #0f766e;
+    background: #f8fafc;
+    padding: 4px 7px;
+    border-radius: 0 4px 4px 0;
+  }
+  .kpi strong { font-size: 10px; color: #0f172a; display: block; }
+  .kpi span { font-size: 8.8px; color: #475569; }
+  .shift {
+    background: #134e4a;
+    color: #ffffff;
+    border-radius: 6px;
+    padding: 7px 8px;
+    font-size: 9.2px;
+    line-height: 1.35;
+  }
+  .shift strong { color: #99f6e4; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1>AI SOC Analyst Agent 2.0 — Proposed Scheme &amp; DL Success Path Evolution</h1>
+      <div class="sub">DIC5 Extension of DIC4 Final Project | A2Z Outline (G–L, M–O, PA–PM) | Dual Benchmark: Microsoft GUIDE &amp; ExCyTIn-Bench</div>
+    </div>
+    <div class="badge">2026–2027 Frontier: T1 + T2 + T3</div>
+  </div>
+
+  <div class="grid">
+    <!-- Left: Evolution Timeline (Screenshot 13 style) -->
+    <div class="card">
+      <div class="card-title">1. Success Path Evolution (P6 / P7 / P8)</div>
+      <div class="timeline">
+        <div class="tl-box">
+          <div class="tl-year">1980s–2016 | Era 1</div>
+          <div class="tl-name">Static Rules &amp; Softmax ML</div>
+          <div class="tl-desc">SIEM Rules, GBDT (LightGBM), Uncalibrated Scores</div>
+        </div>
+        <div class="arrow">▼</div>
+        <div class="tl-box">
+          <div class="tl-year">2021–2023 | Era 2</div>
+          <div class="tl-name">ReAct Agents &amp; Vector RAG</div>
+          <div class="tl-desc">Flat ATT&amp;CK Chunks, Greedy Tool-Use (≥40.4% Miss Rate)</div>
+        </div>
+        <div class="arrow">▼</div>
+        <div class="tl-box">
+          <div class="tl-year">2024 | DIC4 Baseline</div>
+          <div class="tl-name">Hybrid GBDT + LLM + Rules R1–R5</div>
+          <div class="tl-desc">Heuristic Weights (w_ml, w_llm) &amp; Discrete Confidence</div>
+        </div>
+        <div class="arrow">▼</div>
+        <div class="tl-box highlight">
+          <div class="tl-year">2025–2027 | T1 (Paths P6 + P8)</div>
+          <div class="tl-name">KG-Agentic RAG (GraphRAG)</div>
+          <div class="tl-desc">ATT&amp;CK + Entity Graph; 100% TTP Retention Under IOC Rotation</div>
+        </div>
+        <div class="arrow">▼</div>
+        <div class="tl-box highlight">
+          <div class="tl-year">2025–2027 | T2 (Path P7)</div>
+          <div class="tl-name">Conformal UQ + SAUP Propagation</div>
+          <div class="tl-desc">Distribution-Free Set C_α(x) Bounding TP Miss Risk</div>
+        </div>
+        <div class="arrow">▼</div>
+        <div class="tl-box highlight">
+          <div class="tl-year">2025–2027 | T3 (Paths P6 + P9)</div>
+          <div class="tl-name">VOI-Driven Active Acquisition</div>
+          <div class="tl-desc">Budgeted SQL Queries &amp; Assume-Breach Escalation</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center: T1-T3 Closed-Loop Architecture (PG) -->
+    <div class="card">
+      <div class="card-title">2. Closed-Loop System Architecture (PG)</div>
+      <div class="arch-flow">
+        <div class="arch-row">
+          <div class="mod">
+            <span class="mod-tag">Input &amp; Baseline</span>
+            <h3>1. Incident + LightGBM + SHAP</h3>
+            <p>Ingests alert batch, computes calibrated ML posterior <em>p</em> and SHAP attributions <em>φ</em>.</p>
+          </div>
+          <div class="mod core">
+            <span class="mod-tag">T1 • P6 + P8</span>
+            <h3>2. KG-Agentic ATT&amp;CK RAG</h3>
+            <p>Traverses STIX 2.1 + Entity Graph 𝒢 to surface multi-hop kill-chain TTPs &amp; missing telemetry.</p>
+          </div>
+        </div>
+        <div class="arch-row">
+          <div class="mod core">
+            <span class="mod-tag">T2 • P7</span>
+            <h3>3. Conformal UQ + SAUP Engine</h3>
+            <p>Fuses <em>p</em>, LLM semantic entropy <em>H_sem</em>, and step-wise uncertainty <em>U_traj</em> into prediction set <em>C_α(x)</em>.</p>
+          </div>
+          <div class="mod core">
+            <span class="mod-tag">T3 • P6 + P9</span>
+            <h3>4. VOI-AIA Query Planner</h3>
+            <p>If |<em>C_α</em>| &gt; 1, picks SQL query <em>a*</em> maximizing expected set shrinkage − <em>β c(a)</em> within budget <em>B</em>.</p>
+          </div>
+        </div>
+        <div class="mod">
+          <span class="mod-tag">Assume Breach • M1–M5</span>
+          <h3>5. Deterministic Safety Gate (R1–R5) &amp; Human Escalation</h3>
+          <p><strong>AUTO_TRIAGED</strong> only if |<em>C_α</em>| = 1, no high-risk rule triggers, and no missing telemetry; otherwise <strong>NEEDS_HUMAN_REVIEW</strong> with full evidence provenance.</p>
+        </div>
+        <div class="formula-box">
+          <strong>Core Guarantees (PM):</strong><br/>
+          • Asymmetric Nonconformity: <em>r(x,y) = γ_y(1 − ŝ(y|x)) + λ U_traj(x)</em>, where <em>γ_TP &gt; γ_BP ≥ γ_FP</em><br/>
+          • Finite-Sample Coverage: <em>P(Y_new ∈ C_α(X_new)) ≥ 1 − α</em><br/>
+          • VOI Criterion: <em>VOI(a|E_t) = E[|C_α(E_t)| − |C_α(E_t ∪ {o})|] − β c(a)</em>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Research Positioning & Paradigm Shift -->
+    <div class="card">
+      <div class="card-title">3. Research Positioning &amp; Impact</div>
+      <div class="pos-box">
+        <h4>Whiteboard Positioning (DIC4 → DIC5)</h4>
+        <p><strong>DIC4 Already Incorporates:</strong> LightGBM+SHAP, DuckDB/SQL tools, Chroma ATT&amp;CK RAG, Rules R1–R5.<br/>
+        <strong>DIC5 Breakthrough (2026–2027):</strong> Upgrades flat RAG, heuristic fusion, and greedy ReAct into a formally guaranteed closed loop.</p>
+      </div>
+      <div class="kpi-list">
+        <div class="kpi">
+          <strong>T1: Know What Evidence to Link</strong>
+          <span>GraphRAG (Kabra et al., 2026) + CRAKEN (2025): resists IOC rotation &amp; solves +25–30% ATT&amp;CK tasks.</span>
+        </div>
+        <div class="kpi">
+          <strong>T2: Know What You Don't Know</strong>
+          <span>ConU (EMNLP '24) + SAUP (ACL '25): bounds miss rate &amp; propagates trajectory uncertainty (+20% AUROC).</span>
+        </div>
+        <div class="kpi">
+          <strong>T3: Know What to Query Next</strong>
+          <span>Eliminates ~24k token waste (CORTEX) and ≥40.4% early-closure misses (Tsegai et al., 2026).</span>
+        </div>
+      </div>
+      <div class="shift">
+        <strong>Paradigm Shift:</strong><br/>
+        <em>From</em> static heuristic alert fusion and uncalibrated LLM triage <em>to</em> distribution-free, kill-chain-grounded, active human-in-the-loop SOC investigation.
+      </div>
+    </div>
+  </div>
+</body>
+</html>

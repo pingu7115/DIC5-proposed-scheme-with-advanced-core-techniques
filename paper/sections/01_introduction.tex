@@ -1,0 +1,29 @@
+\section{Introduction}
+
+%% A2Z G: General Background
+Enterprise Security Operations Centers (SOCs) serve as the primary operational defense against persistent, multi-stage cyber intrusions. Recent threat intelligence reports underscore the escalating scale and asymmetric cost of modern attacks: Taiwan's National Security Bureau (NSB) documented an average of 2.63 million daily cyber intrusions targeting critical infrastructure in 2025 (+6\% year-over-year)~\cite{nsb2025}, while IBM's 2026 Cost of a Data Breach Report places the global average breach cost at a record \$4.99 million with a 247-day mean containment lifecycle~\cite{ibm2026}. Furthermore, Mandiant's M-Trends 2026 reports a median attacker dwell time of 14 days (and 122 days for espionage campaigns)~\cite{mandiant2026}. Modern SOCs ingest tens of thousands of heterogeneous alerts daily across endpoint detection and response (EDR), network telemetry, and identity logs, yet true positive (TP) malicious intrusions account for fewer than 5\% of total alert volume~\cite{wei2025,alahmadi2022}.
+
+%% A2Z H: However / Core Bottlenecks
+However, this extreme signal-to-noise imbalance induces widespread \emph{alert fatigue}, causing Tier-1 analysts to miss genuine multi-stage campaigns buried under benign positive (BP) and false positive (FP) triggers~\cite{ndichu2026,alahmadi2022}. While our original AI SOC Analyst Agent proposal already incorporates LightGBM+SHAP tabular triage, a bounded ReAct LLM planner with DuckDB/SQL log tools, and Chroma-backed MITRE ATT\&CK retrieval, empirical evidence exposes three structural bottlenecks in existing automated triage systems:
+\begin{itemize}
+    \item \textbf{Flat Retrieval Blindness}: Pure statistical classifiers~\cite{freitas2024,freitas2026} evaluate alerts in isolation, while naive vector-chunk RAG retrieves disconnected MITRE ATT\&CK passages without modeling multi-hop kill-chain transitions or missing-telemetry hypotheses~\cite{kabra2026graphrag}.
+    \item \textbf{Uncalibrated Heuristic Fusion}: Recent tool-using LLM agents~\cite{wei2025,tsegai2026} exhibit miss rates of at least 40.4\%~\cite{tsegai2026} and close investigations prematurely when logs are absent. Heuristic confidence buckets (e.g., Low/Med/High) lack finite-sample coverage guarantees and risk inducing \emph{automation complacency}~\cite{tilbury2026}.
+    \item \textbf{Unbudgeted Tool Exploration}: Greedy ReAct planners waste substantial token budgets ($\sim$24k tokens/alert in CORTEX~\cite{wei2025}) on low-utility queries instead of prioritizing observations that maximally reduce diagnostic uncertainty.
+\end{itemize}
+
+%% A2Z I: In Literature (Evolution from old to new, simple to complex)
+In the literature, automated SOC triage has evolved across three generations: (1) static rule engines and signature-based SIEM correlation; (2) supervised statistical ML and GBDT prioritization on tabular alert schemas~\cite{freitas2024,freitas2026}; and (3) autonomous LLM agents augmented with attack graphs~\cite{sadlek2025,garcia2025} and retrieval-augmented threat intelligence~\cite{lekssays2025,craken2025}. Simultaneously, deep learning methodology has progressed along key \emph{Success Paths} toward GraphRAG~\cite{kabra2026graphrag}, distribution-free conformal uncertainty quantification~\cite{wang2024conu,zhao2025saup}, and active information acquisition.
+
+%% A2Z J: Judgement (Strengths, Weaknesses, SWOT)
+Evaluating these generations reveals a clear trade-off: GBDTs offer high throughput and calibrated posteriors but lack multi-step log reasoning; graph correlation captures TTP dependencies but lacks natural-language synthesis; and autonomous LLM agents provide flexible reasoning yet suffer from error propagation, high token overhead, and uncalibrated confidence.
+
+%% A2Z K: Keypoint / Central Research Hypothesis, T1-T3, and Contributions
+To bridge this gap, we advance our original framework into \textbf{AI SOC Analyst Agent 2.0} under the central research hypothesis that \emph{integrating kill-chain graph retrieval, distribution-free conformal uncertainty quantification, and value-of-information (VOI) active acquisition within an Assume-Breach architecture strictly bounds TP miss rates while minimizing unnecessary analyst escalations and tool calls}. Specifically, we converge on three complementary 2025--2027 core techniques (\textbf{T1--T3}):
+\begin{enumerate}
+    \item \textbf{T1 — Knowledge-Graph-Constrained Agentic RAG (KG-Agentic RAG)}: Replaces flat vector chunks with a MITRE ATT\&CK + Entity Provenance Knowledge Graph (aligned with \emph{Success Paths P6 \& P8}) to ground multi-hop kill-chain reasoning.
+    \item \textbf{T2 — Distribution-Free Conformal Uncertainty Quantification (Conformal UQ)}: Combines cost-sensitive split conformal prediction on LightGBM posteriors with step-wise semantic uncertainty propagation (\emph{Success Path P7}) to guarantee finite-sample coverage.
+    \item \textbf{T3 — Risk-Aware Active Information Acquisition (VOI-AIA)}: Replaces greedy ReAct tool selection with expected-uncertainty-reduction query planning and proactive human escalation (\emph{Success Paths P6 \& P9}).
+\end{enumerate}
+
+%% A2Z L: List the organization
+The remainder of this paper is organized as follows: Section~II reviews related work across AI techniques and cybersecurity domain knowledge, culminating in an Article Summary Table and SWOT $4\times 5$ synthesis; Section~III details the upgraded proposed scheme following the PA--PM design specification.

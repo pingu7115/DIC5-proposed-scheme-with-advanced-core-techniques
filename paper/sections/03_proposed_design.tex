@@ -1,0 +1,118 @@
+\section{Proposed Scheme: AI SOC Analyst Agent 2.0}
+
+%% A2Z PA: Aim / Statement
+\subsection{Aim and Background (PA--PB)}
+The aim of \textbf{AI SOC Analyst Agent 2.0} is to minimize TP intrusion miss rates while bounding analyst escalation volume and tool-query cost under an \emph{Assume-Breach} operational posture.
+%% A2Z PB: Based on / Benefit
+Building directly upon our DIC4 baseline—which already incorporates LightGBM+SHAP tabular scoring, DuckDB/SQL log retrieval, MITRE ATT\&CK STIX 2.1, and NIST SP 800-61 Rev.~3 playbooks—the upgraded scheme replaces flat vector retrieval, heuristic fusion weights, and greedy ReAct loops with three rigorously coupled modules (\textbf{T1--T3}).
+
+%% A2Z PC & PD: Cure / Design Paradigm Shift
+\subsection{Design Paradigm and System Elements (PC--PE)}
+As illustrated in Fig.~\ref{fig:arch}, the paradigm shift centers on closing the loop between \emph{symbolic kill-chain structure}, \emph{statistical conformal guarantees}, and \emph{active evidence acquisition}:
+\begin{itemize}
+    \item \textbf{E1 — KG-Agentic RAG Module (T1)}: Constructs a heterogeneous graph $\mathcal{G}=(\mathcal{V},\mathcal{E})$ linking MITRE ATT\&CK tactics/techniques, NIST playbooks, and incident entities (hosts, accounts, processes). Multi-hop traversal surfaces plausible next-stage TTPs and missing-telemetry hypotheses.
+    \item \textbf{E2 — Analytics \& Conformal Calibration Engine (T2)}: Pairs LightGBM posteriors $p(y\mid x)$ and SHAP attributions $\phi$ with step-wise LLM trajectory uncertainty $U_{\text{traj}}$ to construct a distribution-free prediction set $C_\alpha(x)\subseteq\{\text{TP},\text{BP},\text{FP}\}$.
+    \item \textbf{E3 — VOI Active Information Acquisition Planner (T3)}: Evaluates candidate SQL/DuckDB queries $a\in\mathcal{A}$ by expected uncertainty reduction before execution, halting when $C_\alpha(x)$ collapses to a safe singleton or budget $B$ is reached.
+    \item \textbf{E4 — Safety Escalation & Audit Interface}: Enforces deterministic rules (R1--R5) and escalates any ambiguous set ($|C_\alpha(x)|>1$ or $\text{TP}\in C_\alpha(x)$ with high risk) to \texttt{NEEDS\_HUMAN\_REVIEW} with full provenance.
+\end{itemize}
+
+%% A2Z PF & PG: Foundation & Graph (TikZ Architecture Diagram)
+\begin{figure}[t]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[
+    node distance=0.65cm and 0.45cm,
+    box/.style={draw, rounded corners=2pt, align=center, font=\scriptsize, inner sep=3.5pt, minimum width=2.05cm, minimum height=0.7cm},
+    core/.style={draw=teal!70!black, fill=teal!8, thick, rounded corners=2pt, align=center, font=\scriptsize, inner sep=3.5pt, minimum width=2.05cm, minimum height=0.7cm}
+]
+\node[box] (in) {1. Query / Input\\Incident + Alerts};
+\node[core, right=of in] (t3) {2. T3: VOI-AIA\\Planner (Budget $B$)};
+\node[core, right=of t3] (t1) {3. T1: KG-Agentic\\ATT\&CK GraphRAG};
+
+\node[box, below=of in] (sql) {4. DuckDB / SQL\\Log Evidence $E_t$};
+\node[box, below=of t3] (ml) {5. LightGBM + SHAP\\Posterior $p$, $\phi$};
+\node[core, below=of t1] (t2) {6. T2: Conformal UQ\\Set $C_\alpha(x)$ + SAUP};
+
+\node[box, below=of t2] (esc) {7. Safety Rules R1--R5\\\& Escalation Gate};
+\node[box, below=of sql] (out) {8. Audit Report\\Auto / Human Review};
+
+\draw[-{Stealth[scale=0.8]}] (in) -- (t3);
+\draw[<->, >={Stealth[scale=0.8]}] (t3) -- (t1);
+\draw[<->, >={Stealth[scale=0.8]}] (t3) -- (sql);
+\draw[-{Stealth[scale=0.8]}] (sql) -- (ml);
+\draw[-{Stealth[scale=0.8]}] (ml) -- (t2);
+\draw[-{Stealth[scale=0.8]}] (t1) -- (t2);
+\draw[-{Stealth[scale=0.8]}] (t2) -- (esc);
+\draw[-{Stealth[scale=0.8]}] (esc) -- (out);
+\draw[-{Stealth[scale=0.8]}, dashed] (t2.west) -| node[pos=0.25, above, font=\tiny]{if $|C_\alpha|>1$} (t3.south east);
+\end{tikzpicture}%
+}
+\caption{System architecture of AI SOC Analyst Agent 2.0 integrating T1 (KG-Agentic RAG), T2 (Conformal UQ), and T3 (VOI-AIA).}
+\label{fig:arch}
+\end{figure}
+
+%% A2Z PH & PI: How to Achieve & Implementation (Algorithms)
+\subsection{Implementation and Algorithmic Interaction (PH--PI)}
+Algorithm~\ref{alg:triage2} details the closed-loop interaction among T1, T2, and T3. Unlike DIC4's greedy ReAct loop, each iteration computes the current conformal prediction set $C_\alpha(E_t)$ (Line 5). If $C_\alpha(E_t)$ is already a confident singleton without high-risk flags, the loop terminates early, saving tokens and SQL calls. Otherwise, T3 selects the query $a^*$ maximizing Value of Information (Line 7), guided by T1's kill-chain graph neighbors.
+
+\begin{algorithm}[t]
+\caption{AI SOC Analyst Agent 2.0 (VOI-Conformal Loop)}
+\label{alg:triage2}
+\scriptsize
+\begin{algorithmic}[1]
+\REQUIRE Incident $Q$, GBDT $M$, Knowledge Graph $\mathcal{G}$, Calibration quantile $\hat{q}_\alpha$, Budget $B$
+\ENSURE Triage Report $R$ with prediction set $C_\alpha$ and provenance
+\STATE $E_0 \leftarrow \text{InitEvidence}(Q)$; $t \leftarrow 0$; $U_{\text{traj}} \leftarrow 0$
+\WHILE{$t < B$}
+    \STATE $p_t \leftarrow M.\text{PredictProba}(E_t)$; $\mathcal{K}_t \leftarrow \text{KG\_Subgraph}(\mathcal{G}, E_t)$
+    \STATE $(q_t, u_t) \leftarrow \text{LLM.ReasonWithEntropy}(E_t, p_t, \mathcal{K}_t)$
+    \STATE $U_{\text{traj}} \leftarrow \text{SAUP\_Update}(U_{\text{traj}}, u_t)$; $C_\alpha \leftarrow \text{ConformalSet}(p_t, q_t, U_{\text{traj}}, \hat{q}_\alpha)$
+    \IF{$|C_\alpha| = 1$ \AND $\text{NoMissingTelemetry}(E_t)$} \textbf{break} \ENDIF
+    \STATE $a^* \leftarrow \arg\max_{a \in \mathcal{A}(\mathcal{K}_t)} \text{VOI}(a \mid E_t, C_\alpha)$
+    \STATE $E_{t+1} \leftarrow E_t \cup \text{ExecuteQuery}(a^*)$; $t \leftarrow t + 1$
+\ENDWHILE
+\IF{$|C_\alpha| > 1$ \OR $\text{HighRiskRule}(\mathcal{K}_t)$ \OR $\text{EmptyTelemetry}(E_t)$}
+    \STATE $R.\text{status} \leftarrow \text{"NEEDS\_HUMAN\_REVIEW"}$
+\ELSE
+    \STATE $R.\text{status} \leftarrow \text{"AUTO\_TRIAGED"}$
+\ENDIF
+\RETURN $R(C_\alpha, E_t, \mathcal{K}_t)$
+\end{algorithmic}
+\end{algorithm}
+
+%% A2Z PJ: Jump to an Example
+\subsection{Concrete Walkthrough Example (PJ)}
+Consider Incident \texttt{\#4812}: an EDR alert flags an obfuscated PowerShell execution on host \texttt{WS-FIN-09}.
+\begin{enumerate}
+    \item \textbf{Initial T2 Check}: LightGBM yields $p_0 = (0.42_{\text{TP}}, 0.45_{\text{BP}}, 0.13_{\text{FP}})$. Because both TP and BP exceed the conformal threshold, $C_\alpha = \{\text{TP}, \text{BP}\}$ ($|C_\alpha|=2$).
+    \item \textbf{T1 + T3 Action}: KG-Agentic RAG maps PowerShell (T1059.001) to adjacent kill-chain techniques: Credential Dumping (T1003) and Lateral Movement (T1021). VOI-AIA ranks \texttt{QueryProcessTree(WS-FIN-09)} above generic asset lookup because LSASS access maximally separates TP from BP.
+    \item \textbf{Outcome}: Suppose the SQL log returns \emph{empty} due to a 15-minute EDR telemetry gap. Under \emph{Assume Breach}, $U_{\text{traj}}$ rises and $C_\alpha$ remains $\{\text{TP}, \text{BP}\}$, triggering \texttt{NEEDS\_HUMAN\_REVIEW} with the exact missing-log window and ATT\&CK hypothesis attached—preventing the premature benign closure observed in~\cite{tsegai2026}.
+\end{enumerate}
+
+%% A2Z PK & PL: Key Contributions & Simulation Plan
+\subsection{Key Contributions and Evaluation Plan (PK--PL)}
+Our key contributions are: (1) replacing flat ATT\&CK chunks with kill-chain GraphRAG; (2) replacing heuristic fusion with distribution-free conformal sets; and (3) replacing greedy ReAct calls with VOI-budgeted acquisition. Following DIC4's leak-free protocol, we will evaluate on \textbf{Microsoft GUIDE} (1M incidents) and \textbf{ExCyTIn-Bench} (SQL logs) using Macro-F1, TP Miss Rate, Escalation Rate, Expected Calibration Error (ECE), and Token/Query Cost per incident, with ablation studies isolating T1, T2, and T3.
+
+%% A2Z PM: Mathematical Formulation
+\subsection{Mathematical Formulation (PM)}
+\textbf{1. Cost-Sensitive Conformal Prediction Set (T2):} Given a held-out calibration set $\{(x_i, y_i)\}_{i=1}^n$ and fused probability $\hat{s}(y \mid x) = w_{\text{ml}} p(y\mid x) + w_{\text{llm}} q(y\mid x)$ penalized by trajectory uncertainty $U_{\text{traj}}$, we define the asymmetric nonconformity score:
+\begin{equation}
+r(x, y) = \gamma_y \cdot \bigl(1 - \hat{s}(y \mid x)\bigr) + \lambda U_{\text{traj}}(x),
+\end{equation}
+where $\gamma_{\text{TP}} > \gamma_{\text{BP}} \ge \gamma_{\text{FP}}$ enforces asymmetric error cost (M3). Letting $\hat{q}_\alpha$ be the $\lceil(n+1)(1-\alpha)\rceil/n$ empirical quantile of $\{r(x_i, y_i)\}_{i=1}^n$, the prediction set
+\begin{equation}
+C_\alpha(x) = \bigl\{ y \in \{\text{TP}, \text{BP}, \text{FP}\} : r(x, y) \le \hat{q}_\alpha \bigr\}
+\end{equation}
+guarantees $\mathbb{P}(Y_{\text{new}} \in C_\alpha(X_{\text{new}})) \ge 1 - \alpha$ under exchangeability~\cite{wang2024conu}.
+
+\textbf{2. Situation-Aware Trajectory Uncertainty (T2):} Across $t$ agent steps with situational weights $\omega_k \propto \text{ToolRisk}(a_k)$~\cite{zhao2025saup}, cumulative uncertainty is:
+\begin{equation}
+U_{\text{traj}}^{(t)} = \sum_{k=1}^{t} \omega_k \cdot H_{\text{sem}}(q_k),
+\end{equation}
+where $H_{\text{sem}}(q_k)$ is the semantic entropy over sampled LLM reasoning paths.
+
+\textbf{3. Value-of-Information Acquisition Score (T3):} At step $t$, candidate query $a \in \mathcal{A}(\mathcal{K}_t)$ with execution/token cost $c(a)$ is selected by maximizing expected conformal set shrinkage:
+\begin{equation}
+\text{VOI}(a \mid E_t) = \mathbb{E}_{o \sim P(\cdot \mid E_t, a)}\bigl[ |C_\alpha(E_t)| - |C_\alpha(E_t \cup \{o\})| \bigr] - \beta \, c(a),
+\end{equation}
+where $\beta > 0$ balances diagnostic certainty against operational latency.

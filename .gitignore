@@ -1,0 +1,17 @@
+# Exclude original DIC6.zip classroom notes per user request
+CLASS_NOTES.md
+DIALOGUE_LOG.md
+DRAFTS.md
+HANDOFF.md
+README.md
+screenshots/
+DIC5-proposed scheme with advanced core techniques _ iLearning 3.0.pdf
+
+# LaTeX & temp build artifacts
+*.aux
+*.log
+*.bbl
+*.blg
+*.out
+*.toc
+scratch/
