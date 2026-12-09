@@ -44,7 +44,7 @@ As illustrated in Fig.~\ref{fig:arch}, the paradigm shift centers on closing the
 \draw[-{Stealth[scale=0.8]}] (t1) -- (t2);
 \draw[-{Stealth[scale=0.8]}] (t2) -- (esc);
 \draw[-{Stealth[scale=0.8]}] (esc) -- (out);
-\draw[-{Stealth[scale=0.8]}, dashed] (t2.west) -| node[pos=0.25, above, font=\tiny]{if $|C_\alpha|>1$} (t3.south east);
+\draw[-{Stealth[scale=0.8]}, dashed] (t2.north west) -- node[midway, sloped, above, font=\tiny, fill=white, inner sep=1pt]{$|C_\alpha|>1$} (t3.south east);
 \end{tikzpicture}%
 }
 \caption{System architecture of AI SOC Analyst Agent 2.0 integrating T1 (KG-Agentic RAG), T2 (Conformal UQ), and T3 (VOI-AIA).}
@@ -91,7 +91,7 @@ Algorithm~\ref{alg:triage2} details the closed-loop interaction among T1, T2, an
 
 %% A2Z PJ: Jump to an Example
 \subsection{Concrete Walkthrough Example (PJ)}
-Consider Incident \texttt{\#4812}: an EDR alert flags an obfuscated PowerShell execution on host \texttt{WS-FIN-09}.
+Consider an illustrative triage scenario: an EDR alert flags an obfuscated PowerShell execution on host \texttt{WS-FIN-09}.
 \begin{enumerate}
     \item \textbf{Initial T2 Check}: LightGBM yields $p_0 = (0.42_{\text{TP}}, 0.45_{\text{BP}}, 0.13_{\text{FP}})$. Because both TP and BP exceed the conformal threshold, $C_\alpha = \{\text{TP}, \text{BP}\}$ ($|C_\alpha|=2$).
     \item \textbf{T1 + T3 Action}: KG-Agentic RAG maps PowerShell (T1059.001) to adjacent kill-chain techniques: Credential Dumping (T1003) and Lateral Movement (T1021). VOI-AIA ranks \texttt{QueryProcessTree(WS-FIN-09)} above generic asset lookup because LSASS access maximally separates TP from BP.
